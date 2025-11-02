@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<meta charset=utf-8 />
+<title>Draw a line</title>
+</head>
+<body>
+<canvas id="DemoCanvas" width="490" height="490" style="background-color:black"></canvas>
+<div>
+<input type="button" id="moveRight" name="moveImageRight" value=">>"/>
+<input type="button" id="moveLeft" name="moveImageLeft" value="<<"/>
+<input type="button" id="moveUp" name="moveImageUp" value="Up"/>
+<input type="button" id="moveDown" name="moveImageDown" value="Down"/>
+    <input type="button" id="sendImage" name="sendImage" value="Send Image"/>
+</div>
+<script>
+var canvas = document.getElementById('DemoCanvas');
+var shiftRightButton = document.getElementById('moveRight')
+var shiftLeftButton = document.getElementById('moveLeft')
+
+var shiftDownButton = document.getElementById('moveDown')
+var shiftUpButton = document.getElementById('moveUp')
+var sendImageButton = document.getElementById('sendImage')
+
+
+var ctx = canvas.getContext('2d');
+ctx.lineWidth = 15
+ctx.strokeStyle = '#ffffff'
+var mouseDown
+const rect = canvas.getBoundingClientRect()
+
+console.log(rect.top)
+console.log(rect.left)
+//Always check for properties and methods, to make sure your code doesn't break in other browsers.
+
+
+   shiftRightButton.addEventListener('click', function(evt) {
+        var imgData1 = ctx.getImageData(0, 0, canvas.width - 10, canvas.height);
+        var imgData2 = ctx.getImageData(canvas.width - 10, 0, 10, canvas.height);
+        ctx.putImageData(imgData1, 10, 0);
+        ctx.putImageData(imgData2, 0,  0)
+      }, false);
+
+   shiftLeftButton.addEventListener('click', function(evt) {
+        var imgData1 = ctx.getImageData(0, 0, 10, canvas.height);
+        var imgData2 = ctx.getImageData(10, 0, canvas.width - 10, canvas.height);
+        ctx.putImageData(imgData1, canvas.width - 10, 0);
+        ctx.putImageData(imgData2, 0,  0)
+      }, false);
+
+
+
+   shiftUpButton.addEventListener('click', function(evt) {
+        var imgData1 = ctx.getImageData(0, 0, canvas.width, 10);
+        var imgData2 = ctx.getImageData(0, 10, canvas.width, canvas.height - 10);
+        ctx.putImageData(imgData2, 0, 0);
+        ctx.putImageData(imgData1, 0,  canvas.height - 10)
+      }, false);
+
+
+   shiftDownButton.addEventListener('click', function(evt) {
+        var imgData1 = ctx.getImageData(0, 0, canvas.width, canvas.height - 10);
+        var imgData2 = ctx.getImageData(0, canvas.height - 10, canvas.width, 10);
+        ctx.putImageData(imgData1, 0, 10);
+        ctx.putImageData(imgData2, 0,  0)
+      }, false);
+
+   sendImageButton.addEventListener('click', function(evt) {
+         const encoded_image_data = canvas.toDataURL('image/jpeg')
+         const url = 'http://localhost:5000/send_image_keras'
+         $.post(url,encoded_image_data, function(data_response,status){});
+         },false)
+
+   canvas.addEventListener('mousedown', function(evt) {
+        mouseDown = true
+        ctx.beginPath();
+        ctx.moveTo(evt.x, evt.y)
+        console.log('mouse down ?' + mouseDown)
+      }, false);
+
+
+   canvas.addEventListener('mouseup', function(evt) {
+        mouseDown = false
+        console.log('mouse up ? mouseDown=>' + mouseDown)
+        ctx.stroke();
+        console.log(canvas.toDataURL('image/jpeg'));
+      }, false);
+
+
+   canvas.addEventListener('mousemove', function(evt) {
+        if (mouseDown)
+        {
+            ctx.lineTo(evt.x, evt.y)
+            ctx.moveTo(evt.x,evt.y)
+            ctx.stroke()
+        }
+      }, false);
+
+
+</script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<meta charset=utf-8 />
+<title>Draw a line</title>
+</head>
+<body>
+<span>
+  <canvas id="DemoCanvas" width="350" height="350" style="background-color:black"></canvas>
+</span>
+<span>
+  <span>My NN</span>
+<canvas id="SoftmaxCanvasNN" width="200" height="200">
+</canvas>
+</span>
+<span>
+  <span>Keras CNN No Drop Out</span>
+<canvas id="SoftmaxCanvasNoDropOutCNN" width="200" height="200">
+</canvas>
+</span>
+<span>
+  <span>Keras CNN</span>
+<canvas id="SoftmaxCanvasCNN" width="200" height="200">
+</canvas>
+</span>
+<span>
+  <span>Keras NN</span>
+<canvas id="SoftmaxCanvasKerasNN" width="200" height="200">
+</canvas>
+</span>
+<div>
+<input type="button" id="moveRight" name="moveImageRight" value=">>"/>
+<input type="button" id="moveLeft" name="moveImageLeft" value="<<"/>
+<input type="button" id="moveUp" name="moveImageUp" value="Up"/>
+<input type="button" id="moveDown" name="moveImageDown" value="Down"/>
+<input type="button" id="clearCanvas" name="clearCanvas" value="Clear"/>
+
+    <input type="button" id="sendImage" name="sendImage" value="Send Image"/>
+    <form id="imageForm"/>
+</div>
+
+<script>
+
+var canvas = document.getElementById('DemoCanvas');
+var shiftRightButton = document.getElementById('moveRight')
+var shiftLeftButton = document.getElementById('moveLeft')
+
+var shiftDownButton = document.getElementById('moveDown')
+var shiftUpButton = document.getElementById('moveUp')
+var sendImageButton = document.getElementById('sendImage')
+var clearCanvasButton = document.getElementById('clearCanvas')
+
+
+var ctx = canvas.getContext('2d');
+ctx.lineWidth = 15
+ctx.strokeStyle = '#ffffff'
+var mouseDown
+const rect = canvas.getBoundingClientRect()
+
+console.log(rect.top)
+console.log(rect.left)
+
+var softmaxCanvasNoDropOutCNN = document.getElementById('SoftmaxCanvasNoDropOutCNN');
+
+var softmaxCanvasCNN = document.getElementById('SoftmaxCanvasCNN');
+
+var softmaxCanvasNN = document.getElementById('SoftmaxCanvasNN');
+
+var softmaxCanvasKerasNN = document.getElementById('SoftmaxCanvasKerasNN');
+
+
+function drawGraph(array,softmaxCanvas)
+{
+var softmaxCtx = softmaxCanvas.getContext('2d');
+
+ softmaxCtx.clearRect(0, 0, softmaxCanvas.width, softmaxCanvas.height);
+ colWidth = softmaxCanvas.width/array.length
+
+ for (i = 0 ;i < array.length;i++)
+ {
+   softmaxCtx.fillRect(i*colWidth,0.95* softmaxCanvas.height * (1. - array[i]),colWidth,0.95*softmaxCanvas.height * array[i]);
+   softmaxCtx.fillText(i.toString(), (i + 0.5) *colWidth ,softmaxCanvas.height, 0.9 * colWidth);
+
+ }
+}
+
+   shiftRightButton.addEventListener('click', function(evt) {
+        var imgData1 = ctx.getImageData(0, 0, canvas.width - 10, canvas.height);
+        var imgData2 = ctx.getImageData(canvas.width - 10, 0, 10, canvas.height);
+        ctx.putImageData(imgData1, 10, 0);
+        ctx.putImageData(imgData2, 0,  0)
+      }, false);
+
+   shiftLeftButton.addEventListener('click', function(evt) {
+        var imgData1 = ctx.getImageData(0, 0, 10, canvas.height);
+        var imgData2 = ctx.getImageData(10, 0, canvas.width - 10, canvas.height);
+        ctx.putImageData(imgData1, canvas.width - 10, 0);
+        ctx.putImageData(imgData2, 0,  0)
+      }, false);
+
+
+
+   shiftUpButton.addEventListener('click', function(evt) {
+        var imgData1 = ctx.getImageData(0, 0, canvas.width, 10);
+        var imgData2 = ctx.getImageData(0, 10, canvas.width, canvas.height - 10);
+        ctx.putImageData(imgData2, 0, 0);
+        ctx.putImageData(imgData1, 0,  canvas.height - 10)
+      }, false);
+
+
+   shiftDownButton.addEventListener('click', function(evt) {
+        var imgData1 = ctx.getImageData(0, 0, canvas.width, canvas.height - 10);
+        var imgData2 = ctx.getImageData(0, canvas.height - 10, canvas.width, 10);
+        ctx.putImageData(imgData1, 0, 10);
+        ctx.putImageData(imgData2, 0,  0)
+      }, false);
+
+
+      clearCanvasButton.addEventListener('click', function(evt) {
+        mouseDown = false
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }, false);
+
+
+   sendImageButton.addEventListener('click', function(evt) {
+         var encoded_image_data = canvas.toDataURL('image/jpeg')
+         mouseDown = false
+
+   //      encoded_image_data = encoded_image_data.replace(/^data:image\/(png|jpeg);base64,/, "")
+         const url = 'http://127.0.0.1:5000/send_image?callback_name=?'
+   //      console.log(encoded_image_data)
+
+    //     $.post(url,encoded_image_data, function(data_response,status){});
+    //     },false)
+
+    // ====================================================== 
+    /**
+    var xhr = new XMLHttpRequest();
+    xhr.onreadystatechange = function() {
+    if (this.readyState == 4 && this.status == 200) {
+        var softMaxes = JSON.parse(this.responseText);
+        drawGraph(softMaxes.nnSoftmax, softmaxCanvasNN);
+        drawGraph(softMaxes.cnnNoDropOutSoftmax, softmaxCanvasNoDropOutCNN);
+        drawGraph(softMaxes.cnnSoftmax, softmaxCanvasCNN);
+        drawGraph(softMaxes.nnKerasSoftmax, softmaxCanvasKerasNN);
+        }
+};
+    xhr.open('POST',url);
+    xhr.setRequestHeader('Content-type','image/jpeg');
+    console.log(encoded_image_data)
+    xhr.send(encoded_image_data.split(',')[1]);
+    },false)
+    **/
+// ===========================================================
+
+// FETCH API ================================
+try{
+const response = await fetch(url, {
+  method: "POST",
+  headers: {
+    "Content-Type": 'image/jpeg',
+  },
+  body: encoded_image_data.split(',')[1]
+})
+const softMaxes = await response.json();
+drawGraph(softMaxes.nnSoftmax, softmaxCanvasNN);
+drawGraph(softMaxes.cnnNoDropOutSoftmax, softmaxCanvasNoDropOutCNN);
+drawGraph(softMaxes.cnnSoftmax, softmaxCanvasCNN);
+drawGraph(softMaxes.nnKerasSoftmax, softmaxCanvasKerasNN);
+
+} catch (error) {
+    console.error("Error:", error);
+  }
+// ==========================================
+   canvas.addEventListener('mousedown', function(evt) {
+        mouseDown = true
+        ctx.beginPath();
+        ctx.moveTo(evt.x, evt.y)
+        console.log('mouse down ?' + mouseDown)
+      }, false);
+
+
+   canvas.addEventListener('mouseup', function(evt) {
+        mouseDown = false
+        console.log('mouse up ? mouseDown=>' + mouseDown)
+        ctx.stroke();
+        console.log(canvas.toDataURL('image/jpeg'));
+      }, false);
+
+
+   canvas.addEventListener('mousemove', function(evt) {
+        if (mouseDown)
+        {
+            ctx.lineTo(evt.x, evt.y)
+            ctx.moveTo(evt.x,evt.y)
+            ctx.stroke()
+        }
+      }, false);
+
+
+</script>
+</body>
+</html>
